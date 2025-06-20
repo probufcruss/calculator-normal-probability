@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Calculadora de Probabilidade Normal</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        .container {
+            display: flex;
+            align-items: flex-start;
+            gap: 30px;
+        }
+
+        .form-section {
+            flex: 1;
+            max-width: 300px;
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .form-section input, .form-section select, .form-section button {
+            width: 100%;
+            margin-bottom: 10px;
+            padding: 8px;
+        }
+
+        .plot-section {
+            flex: 2;
+            max-width: 600px;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        h2 {
+            color: #2e8b57;
+        }
+    </style>
+</head>
+<body>
+    <h1>Calculadora de Probabilidade Normal</h1>
+
+    <div class="container">
+        <div class="form-section">
+            <form method="post" action="/">
+                <label for="mean">Média (μ):</label>
+                <input type="number" step="any" name="mean" id="mean" required>
+
+                <label for="std_dev">Desvio Padrão (σ):</label>
+                <input type="number" step="any" name="std_dev" id="std_dev" required>
+
+                <div id="x_input">
+                    <label for="x_value">Valor de X:</label>
+                    <input type="number" step="any" name="x_value" id="x_value">
+                </div>
+
+                <div id="p_input" style="display:none;">
+                    <label for="prob_value">Probabilidade p (0–1):</label>
+                    <input type="number" step="any" name="prob_value" id="prob_value" min="0" max="1">
+                </div>
+
+                <label for="option">Tipo de Probabilidade:</label>
+                <select name="option" id="option" required onchange="toggleFields()">
+                    <option value="1">Cauda à esquerda (P(X ≤ x))</option>
+                    <option value="2">Cauda à direita (P(X ≥ x))</option>
+                    <option value="3">Entre a média e X</option>
+                    <option value="4">Quantil (dada p, achar x)</option>
+                </select>
+
+                <button type="submit">Calcular</button>
+            </form>
+
+            {% if probability is not none and request.form.option != '4' %}
+                <h2>Probabilidade: {{ '{:.4f}'.format(probability) }}</h2>
+            {% endif %}
+            {% if quantile is not none %}
+                <h2>Quantil x: {{ '{:.4f}'.format(quantile) }}</h2>
+            {% endif %}
+        </div>
+
+        <div class="plot-section">
+            {% if plot_url %}
+                <img src="data:image/png;base64,{{ plot_url }}" alt="Gráfico da Distribuição Normal">
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function toggleFields() {
+            const opt = document.getElementById('option').value;
+            document.getElementById('x_input').style.display = (opt === '4') ? 'none' : 'block';
+            document.getElementById('p_input').style.display = (opt === '4') ? 'block' : 'none';
+        }
+        window.onload = toggleFields;
+    </script>
+</body>
+</html>
